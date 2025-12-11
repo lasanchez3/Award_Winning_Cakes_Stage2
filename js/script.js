@@ -3,32 +3,51 @@ const cakes = [
     { 
         src: "models/blackforest.glb", 
         name: "Black Forest Cake", 
-        description: "A classic German dessert featuring layers of chocolate sponge cake, cherries, and whipped cream, topped with chocolate shavings." 
+        description: "A classic German dessert featuring layers of chocolate sponge cake, cherries, and whipped cream, topped with chocolate shavings.",
+        hotspotPosition: "0m 0.08m 0m",
+        hotspotNormal: "0m 1m 0m"
     },
     { 
         src: "models/carousel.glb", 
         name: "Carousel Cake", 
-        description: "An elegant multi-tiered cake with intricate decorative details, perfect for special celebrations." 
+        description: "An elegant multi-tiered cake with intricate decorative details, perfect for special celebrations.",
+        hotspotPosition: "0m 0.08m 0m",
+        hotspotNormal: "0m 1m 0m"
     },
     { 
         src: "models/chocolate.glb", 
         name: "Chocolate Cake", 
-        description: "Rich chocolate sponge covered with dark chocolate ganache and delicate chocolate decorations." 
+        description: "Rich chocolate sponge covered with dark chocolate ganache and delicate chocolate decorations.",
+        hotspotPosition: "0m 0.08m 0m",
+        hotspotNormal: "0m 1m 0m"
     },
     { 
         src: "models/flower-25.glb", 
         name: "Flower 25 Cake", 
-        description: "A beautiful cake adorned with delicate sugar flowers arranged in an artistic pattern." 
+        description: "A beautiful cake adorned with delicate sugar flowers arranged in an artistic pattern.",
+        hotspotPosition: "0m 0.08m 0m",
+        hotspotNormal: "0m 1m 0m"
     },
     { 
         src: "models/flower-cake.glb", 
         name: "Flower Cake", 
-        description: "A stunning floral design cake with handcrafted edible flowers and elegant piping work." 
+        description: "A stunning floral design cake with handcrafted edible flowers and elegant piping work.",
+        hotspotPosition: "0m 0.08m 0m",
+        hotspotNormal: "0m 1m 0m"
     },
     { 
         src: "models/strawberry.glb", 
         name: "Strawberry Cake", 
-        description: "A delicate layered cake with fresh strawberry glaze and sugar flowers, light and refreshing." 
+        description: "A delicate layered cake with fresh strawberry glaze and sugar flowers, light and refreshing.",
+        hotspotPosition: "0m 0.08m 0m",
+        hotspotNormal: "0m 1m 0m"
+    },
+    { 
+        src: "models/Macarons-cake.glb", 
+        name: "Macarons Cake", 
+        description: "A playful tower of delicate macarons stacked on a cake base, finished with glossy ribbons and seasonal colors.",
+        hotspotPosition: "0m 0.08m 0m",
+        hotspotNormal: "0m 1m 0m"
     }
 ];
 
@@ -77,6 +96,12 @@ function updateCake(cakeIndex) {
     // Update the 3D model source using setAttribute for model-viewer
     if (mainModel) {
         mainModel.setAttribute('src', cake.src);
+
+        const hotspot = mainModel.querySelector('.Hotspot');
+        if (hotspot && cake.hotspotPosition && cake.hotspotNormal) {
+            hotspot.setAttribute('data-position', cake.hotspotPosition);
+            hotspot.setAttribute('data-normal', cake.hotspotNormal);
+        }
     }
     
     // Update the title
@@ -170,11 +195,48 @@ function handleScrollSequence() {
         return;
     }
 
-    const scrollableHeight = document.body.scrollHeight - window.innerHeight;
-    const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+    // Get the hero section element
+    const heroSection = document.getElementById('hero-sequence');
+    if (!heroSection) {
+        return;
+    }
+
+    // Get the hero section's position relative to the viewport
+    const rect = heroSection.getBoundingClientRect();
+    const windowHeight = window.innerHeight;
+    const sectionTop = rect.top;
+    const sectionHeight = rect.height;
+    
+    // Animation should play as the user scrolls through the hero section
+    // Start: when section top reaches viewport top (sectionTop = 0) → progress = 0
+    // End: when section bottom reaches viewport bottom (sectionTop = windowHeight - sectionHeight) → progress = 1
+    // The animation spans the full scroll distance of the section
+    
+    // Calculate the scroll range: from when section enters to when it exits
+    // Animation starts when section top is at viewport top
+    // Animation ends when section bottom is at viewport bottom
+    const scrollStart = 0; // Section top at viewport top
+    const scrollEnd = windowHeight - sectionHeight; // Section bottom at viewport bottom
+    const scrollRange = scrollStart - scrollEnd; // Total scroll distance (positive value)
+    
+    // Calculate progress: 0 to 1 as section scrolls from start to end
+    let progress = 0;
+    if (sectionTop >= scrollStart) {
+        // Section hasn't reached the start point yet
+        progress = 0;
+    } else if (sectionTop <= scrollEnd) {
+        // Section has passed the end point
+        progress = 1;
+    } else {
+        // Section is in the animation range
+        // Progress increases as sectionTop decreases (scrolling down)
+        progress = (scrollStart - sectionTop) / scrollRange;
+    }
+    
+    // Map progress to frame number
     const nextFrame = Math.min(
         sequenceConfig.totalFrames - 1,
-        Math.max(0, Math.round(progress * (sequenceConfig.totalFrames - 1)))
+        Math.max(0, Math.floor(progress * (sequenceConfig.totalFrames - 1)))
     );
 
     if (nextFrame !== currentSequenceFrame) {

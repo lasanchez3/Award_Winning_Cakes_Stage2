@@ -14,8 +14,12 @@
 <body>
     <header>
         <img src="models/cover.jpg" alt="Award-winning cakes showcase" class="header-image">
-        <h1>Award-Winning Cakes</h1>
-        <p class="subtitle">Explore 3D creations from Humber Polytechnic students</p>
+        <div class="header-overlay">
+            <div class="header-text">
+                <h1>Award-Winning Cakes</h1>
+                <p class="subtitle">Explore 3D creations from Humber Polytechnic students</p>
+            </div>
+        </div>
     </header>
 
     <main>
@@ -54,7 +58,6 @@
                     <button id="nextCakeBtn">Next Cake</button>
                 </div>
             </div>
-            <p class="featured-title" id="featured-title">Black Forest Cake</p>
         </section>
 
         <section class="cake-gallery">
@@ -128,6 +131,20 @@
                         disable-zoom>
                     </model-viewer>
                     <p class="thumbnail-title">Strawberry Cake</p>
+                </div>
+
+                <div class="thumbnail" 
+                     data-model="models/Macarons-cake.glb" 
+                     data-title="Macarons Cake"
+                     id="thumbnail-6">
+                    <model-viewer 
+                        src="models/Macarons-cake.glb"
+                        alt="Macarons Cake"
+                        camera-controls
+                        interaction-policy="allow-when-focused"
+                        disable-zoom>
+                    </model-viewer>
+                    <p class="thumbnail-title">Macarons Cake</p>
                 </div>
             </div>
         </section>
